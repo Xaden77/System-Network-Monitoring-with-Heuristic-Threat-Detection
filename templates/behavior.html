@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel p-0 flex flex-col h-full overflow-hidden">
+    <div class="p-6 border-b border-white/10 bg-white/5 backdrop-blur-sm sticky top-0 z-10">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="microscope" class="text-cyber-primary w-6 h-6"></i>
+            Live Process Behavior Analysis
+        </h3>
+        <p class="text-gray-400 text-sm mt-1">Monitoring top resource consumers and potentially suspicious processes.
+        </p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="text-gray-500 text-sm border-b border-white/10">
+                    <th class="pb-3 pl-2 font-mono">PID</th>
+                    <th class="pb-3">PROCESS NAME</th>
+                    <th class="pb-3">USER</th>
+                    <th class="pb-3">CPU %</th>
+                    <th class="pb-3">MEM %</th>
+                    <th class="pb-3 text-right pr-2">STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="process-table-body" class="text-sm">
+                <!-- Rows injected via JS -->
+                <tr>
+                    <td colspan="6" class="text-center py-10 text-gray-500">Scanning active processes...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function updateProcesses() {
+        try {
+            const res = await fetch('/api/processes');
+            const processes = await res.json();
+
+            const tbody = document.getElementById('process-table-body');
+            tbody.innerHTML = processes.map(proc => {
+                let statusColor = 'text-gray-400';
+                let statusText = 'Normal';
+                let rowClass = 'hover:bg-white/5 transition-colors border-b border-white/5';
+
+                // Simple heuristic for UI highlighting
+                if (proc.cpu_percent > 50) {
+                    statusColor = 'text-cyber-danger';
+                    statusText = 'High CPU';
+                    rowClass += ' bg-cyber-danger/5';
+                } else if (proc.memory_percent > 40) {
+                    statusColor = 'text-cyber-warning';
+                    statusText = 'High Mem';
+                }
+
+                return `
+                    <tr class="${rowClass}">
+                        <td class="py-3 pl-2 font-mono text-gray-500">${proc.pid}</td>
+                        <td class="py-3 font-bold text-white">${proc.name}</td>
+                        <td class="py-3 text-gray-400">${proc.username || '-'}</td>
+                        <td class="py-3 font-mono ${proc.cpu_percent > 20 ? 'text-cyber-primary' : 'text-gray-400'}">${proc.cpu_percent.toFixed(1)}%</td>
+                        <td class="py-3 font-mono ${proc.memory_percent > 20 ? 'text-cyber-secondary' : 'text-gray-400'}">${proc.memory_percent.toFixed(1)}%</td>
+                        <td class="py-3 pr-2 text-right ${statusColor} font-bold">${statusText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    setInterval(updateProcesses, 2000); // 2s refresh to avoid too much overhead
+    updateProcesses();
+</script>
+{% endblock %}

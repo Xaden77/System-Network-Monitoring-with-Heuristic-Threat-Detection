@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto glass-panel p-8">
+    <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+        <i data-lucide="settings" class="text-cyber-primary w-6 h-6"></i>
+        System Configuration
+    </h3>
+
+    <div class="space-y-6">
+        <div class="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/10">
+            <div>
+                <h4 class="text-white font-bold">Dark Mode</h4>
+                <p class="text-sm text-gray-400">Enable high-contrast dark theme</p>
+            </div>
+            <div class="w-12 h-6 bg-cyber-primary rounded-full relative cursor-pointer">
+                <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full shadow-sm"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/10">
+            <div>
+                <h4 class="text-white font-bold">Notifications</h4>
+                <p class="text-sm text-gray-400">Desktop alerts for Critical threats</p>
+            </div>
+            <div class="w-12 h-6 bg-cyber-primary rounded-full relative cursor-pointer">
+                <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full shadow-sm"></div>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-white/5 border border-white/10">
+            <h4 class="text-white font-bold mb-4">Detection Thresholds</h4>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-400">CPU Alert Threshold</span>
+                        <span class="text-cyber-primary">80%</span>
+                    </div>
+                    <input type="range" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                        value="80">
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-400">Memory Alert Threshold</span>
+                        <span class="text-cyber-secondary">85%</span>
+                    </div>
+                    <input type="range" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                        value="85">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 flex justify-end gap-3">
+        <button class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors">Reset</button>
+        <button
+            class="px-4 py-2 rounded-lg bg-cyber-primary text-black font-bold hover:bg-cyber-primary/90 transition-colors">Save
+            Changes</button>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Stat Cards -->
+    <div class="glass-panel p-5 relative overflow-hidden group">
+        <div
+            class="absolute -right-4 -top-4 bg-cyber-primary/10 w-24 h-24 rounded-full blur-xl group-hover:bg-cyber-primary/20 transition-all">
+        </div>
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm font-mono">ACTIVE THREATS</p>
+                <h3 class="text-3xl font-bold text-white mt-1" id="active-threats">0</h3>
+            </div>
+            <i data-lucide="shield-alert" class="text-cyber-danger w-6 h-6"></i>
+        </div>
+        <div class="mt-4 text-xs text-cyber-danger flex items-center gap-1">
+            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+            <span>High Severity</span>
+        </div>
+    </div>
+
+    <div class="glass-panel p-5 relative overflow-hidden group">
+        <div
+            class="absolute -right-4 -top-4 bg-cyber-secondary/10 w-24 h-24 rounded-full blur-xl group-hover:bg-cyber-secondary/20 transition-all">
+        </div>
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm font-mono">NETWORK LOAD</p>
+                <h3 class="text-3xl font-bold text-white mt-1"><span id="network-load">0</span> <span
+                        class="text-sm text-gray-500 font-normal">Mbps</span></h3>
+            </div>
+            <i data-lucide="activity" class="text-cyber-primary w-6 h-6"></i>
+        </div>
+        <div class="mt-4 text-xs text-cyber-primary flex items-center gap-1">
+            <i data-lucide="zap" class="w-3 h-3"></i>
+            <span>Real-time</span>
+        </div>
+    </div>
+
+    <div class="glass-panel p-5 relative overflow-hidden group">
+        <div
+            class="absolute -right-4 -top-4 bg-cyber-success/10 w-24 h-24 rounded-full blur-xl group-hover:bg-cyber-success/20 transition-all">
+        </div>
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm font-mono">SYSTEM INTEGRITY</p>
+                <h3 class="text-3xl font-bold text-white mt-1" id="system-integrity">100%</h3>
+            </div>
+            <i data-lucide="check-circle" class="text-cyber-success w-6 h-6"></i>
+        </div>
+        <div class="mt-4 text-xs text-cyber-success flex items-center gap-1">
+            <span>Optimal Performance</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[500px]">
+    <!-- Main Chart -->
+    <div class="lg:col-span-2 glass-panel p-6 flex flex-col">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="text-cyber-primary w-5 h-5"></i>
+            Live Network Traffic
+        </h3>
+        <div class="flex-1 w-full h-full relative">
+            <canvas id="trafficChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Alert Feed -->
+    <div class="glass-panel p-0 flex flex-col h-full overflow-hidden">
+        <div class="p-4 border-b border-white/10 bg-white/5 backdrop-blur-sm sticky top-0 z-10">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="alert-octagon" class="text-cyber-danger w-5 h-5"></i>
+                Recent Alerts
+            </h3>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar" id="alert-feed">
+            <!-- Alerts will be injected here -->
+            <div class="text-center text-gray-500 py-10">Waiting for data...</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+    <!-- System Health -->
+    <div class="glass-panel p-6">
+        <h3 class="text-lg font-bold text-white mb-4">System Health</h3>
+        <div class="space-y-4">
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">CPU Usage</span>
+                    <span class="text-cyber-primary" id="cpu-val">0%</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="cpu-bar" class="h-full bg-cyber-primary transition-all duration-500" style="width: 0%">
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">Memory Usage</span>
+                    <span class="text-cyber-secondary" id="mem-val">0%</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="mem-bar" class="h-full bg-cyber-secondary transition-all duration-500" style="width: 0%">
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">Disk I/O</span>
+                    <span class="text-cyber-warning" id="disk-val">0%</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="disk-bar" class="h-full bg-cyber-warning transition-all duration-500" style="width: 0%">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- Chart Initialization ---
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+
+    // Gradient
+    const gradientIn = ctx.createLinearGradient(0, 0, 0, 400);
+    gradientIn.addColorStop(0, 'rgba(0, 240, 255, 0.5)');
+    gradientIn.addColorStop(1, 'rgba(0, 240, 255, 0)');
+
+    const gradientOut = ctx.createLinearGradient(0, 0, 0, 400);
+    gradientOut.addColorStop(0, 'rgba(112, 0, 255, 0.5)');
+    gradientOut.addColorStop(1, 'rgba(112, 0, 255, 0)');
+
+    const trafficChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array(20).fill(''),
+            datasets: [
+                {
+                    label: 'Inbound (Mbps)',
+                    data: Array(20).fill(0),
+                    borderColor: '#00f0ff',
+                    backgroundColor: gradientIn,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                },
+                {
+                    label: 'Outbound (Mbps)',
+                    data: Array(20).fill(0),
+                    borderColor: '#7000ff',
+                    backgroundColor: gradientOut,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#6b7280' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { display: false }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: '#9ca3af' } }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index',
+            },
+            animation: false
+        }
+    });
+
+    // --- Data Fetching ---
+    async function fetchData() {
+        try {
+            // Stats
+            const statsRes = await fetch('/api/stats');
+            const stats = await statsRes.json();
+
+            // Update Widgets
+            document.getElementById('network-load').innerText = stats.network.inbound_traffic + stats.network.outbound_traffic;
+            document.getElementById('active-threats').innerText = stats.network.active_threats;
+
+            // Update System Health
+            document.getElementById('cpu-val').innerText = stats.system.cpu + '%';
+            document.getElementById('cpu-bar').style.width = stats.system.cpu + '%';
+
+            document.getElementById('mem-val').innerText = stats.system.memory + '%';
+            document.getElementById('mem-bar').style.width = stats.system.memory + '%';
+
+            document.getElementById('disk-val').innerText = stats.system.disk + '%';
+            document.getElementById('disk-bar').style.width = stats.system.disk + '%';
+
+            // Update Chart
+            const labels = trafficChart.data.labels;
+            labels.shift();
+            labels.push('');
+
+            const inboundData = trafficChart.data.datasets[0].data;
+            inboundData.shift();
+            inboundData.push(stats.network.inbound_traffic);
+
+            const outboundData = trafficChart.data.datasets[1].data;
+            outboundData.shift();
+            outboundData.push(stats.network.outbound_traffic);
+
+            trafficChart.update();
+
+            // Alerts
+            const alertsRes = await fetch('/api/alerts');
+            const alerts = await alertsRes.json();
+            renderAlerts(alerts);
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
+
+    function renderAlerts(alerts) {
+        const feed = document.getElementById('alert-feed');
+        if (alerts.length === 0) return;
+
+        feed.innerHTML = alerts.map(alert => {
+            let colorClass = 'text-gray-400';
+            let bgClass = 'bg-white/5 border-white/10';
+            let icon = 'info';
+
+            if (alert.severity === 'Critical') {
+                colorClass = 'text-cyber-danger';
+                bgClass = 'bg-cyber-danger/10 border-cyber-danger/30';
+                icon = 'alert-octagon';
+            } else if (alert.severity === 'High') {
+                colorClass = 'text-orange-500';
+                bgClass = 'bg-orange-500/10 border-orange-500/30';
+                icon = 'alert-triangle';
+            } else if (alert.severity === 'Medium') {
+                colorClass = 'text-cyber-warning';
+                bgClass = 'bg-cyber-warning/10 border-cyber-warning/30';
+                icon = 'alert-circle';
+            }
+
+            return `
+                <div class="p-3 rounded-lg border ${bgClass} flex items-start gap-3 transition-all hover:bg-white/10">
+                    <i data-lucide="${icon}" class="${colorClass} w-5 h-5 mt-0.5 shrink-0"></i>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-bold text-white text-sm">${alert.type}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full ${colorClass} bg-black/30 border border-white/5 shadow-sm">${alert.severity}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-1">${alert.description}</p>
+                        <div class="text-[10px] text-gray-600 font-mono">${alert.timestamp} • ${alert.source_ip}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Re-init icons for new elements
+        lucide.createIcons();
+    }
+
+    // Start Loop
+    setInterval(fetchData, 1000);
+    fetchData(); // Initial call
+</script>
+{% endblock %}
